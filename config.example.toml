@@ -1,0 +1,48 @@
+# daily-radar 配置示例 —— 复制为 config.toml 后按需修改
+# 所有「xxx_env」字段都是：填环境变量名，实际值放环境变量里，不写进文件。
+
+[llm]
+# 任何 OpenAI 兼容接口都可以
+base_url = "https://api.deepseek.com"
+model = "deepseek-chat"
+# 存 api key 的环境变量名
+api_key_env = "DEEPSEEK_API_KEY"
+
+[sources.github]
+enabled = true
+since = "daily"        # daily | weekly
+fetch_limit = 16       # 原始抓取条数
+top_n = 10             # 过滤后保留条数
+# 命中即丢弃（大小写不敏感）
+blacklist = ["game", "gaming", "gta", "emulator", "recompil", "cheat", "crack",
+             "mod menu", "nsfw", "porn", "bypass", "0day", "exploit",
+             "piracy", "torrent", "rom hack", "nintendo", "playstation", "xbox"]
+# 命中越多排越前
+whitelist = ["ai", "llm", "agent", "gpt", "model", "cli", "sdk", "api", "framework",
+             "library", "tool", "python", "rust", "docker", "kubernetes", "database",
+             "compiler", "tutorial", "course", "learn", "rag", "inference", "mcp"]
+
+[sources.bilibili]
+enabled = true
+limit = 20
+categories = ["数码", "科学科普", "校园学习", "社科·法律·心理", "人文历史",
+              "计算机技术", "软件应用", "科工机械", "财经商业", "机械"]
+
+[deliver]
+output_dir = "out"
+file = true
+
+[deliver.email]
+enabled = false
+smtp_host = "smtp.qq.com"
+smtp_port = 587
+username = "you@qq.com"
+to = "you@qq.com"
+password_env = "SMTP_PASSWORD"   # QQ 邮箱的授权码
+
+[deliver.webhook]
+enabled = false
+# 也可用环境变量：url_env = "WEBHOOK_URL"
+url = ""
+# 默认按企业微信/钉钉的 text 格式发送，可自行改
+# payload = { msgtype = "text", text = { content = "..." } }
