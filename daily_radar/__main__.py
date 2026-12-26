@@ -15,6 +15,14 @@ from .sources.github_trending import enrich_descriptions, fetch_trending
 from .summarize import comment_items, translate_texts
 
 
+def _short_desc(s: str, limit: int = 300) -> str:
+    """截断到 limit 字符，保留一个省略号（避免翻到一半被切断）。"""
+    s = " ".join(s.split())
+    if len(s) <= limit:
+        return s
+    return s[: limit - 1].rstrip(" ,.;:，。；：") + "…"
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="daily-radar",
@@ -68,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---------- 3. LLM ----------
     if not args.no_llm and gh_items:
-        texts = [(it.get("desc") or "")[:200] for it in gh_items]
+        texts = [_short_desc(it.get("desc") or "") for it in gh_items]
         zh = translate_texts(texts, cfg)
         for it, z in zip(gh_items, zh):
             if z:

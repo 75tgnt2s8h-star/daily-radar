@@ -133,3 +133,17 @@ def enrich_descriptions(items: list[dict], timeout: int = 20) -> None:
                     it["desc"] = t[:200]
         except Exception:  # noqa: BLE001
             pass
+        if it.get("desc"):
+            continue
+        # 最后兜底：仓库页面 <meta name="description">（API 限流时常走到这里）
+        try:
+            r = requests.get(f"https://github.com/{repo}", headers=_headers(), timeout=timeout)
+            if r.ok:
+                m = re.search(r'<meta name="description" content="([^"]+)"', r.text)
+                if m:
+                    d = html.unescape(m.group(1)).strip()
+                    d = re.sub(r"\s+", " ", d)
+                    if d and "contribute to" not in d.lower():
+                        it["desc"] = d[:300]
+        except Exception:  # noqa: BLE001
+            pass
